@@ -43,10 +43,10 @@ n7/
 ├── amd64/
 │   ├── nov_driver.ld      # ドライバ専用リンカスクリプト (.nov_header を先頭 0x0 に配置)
 │   ├── boot_entry.s       # EMBED_DRIVER マクロによるドライババイナリのカーネル埋め込み
-│   ├── io.h               # ポートI/O (arch_port_in8/out8) および MMIO 読み書きヘルパー
+│   ├── io.h               # ポートI/O (arch_port_inb/outb) および MMIO 読み書きヘルパー
 │   └── cpu.h              # CPU制御 (arch_read_cycles, arch_cpu_relax, arch_halt_forever)
 ├── driver/
-│   └── <category>/        # 各カテゴリのドライバ実装 (.c)
+│   └── <category>/        # 各カテゴリのドライバ実装
 ├── script/
 │   └── pack_nov.py        # 4バリアントの結合、オフセット計算、パッチテーブル生成スクリプト
 ├── drvlist                # ビルド対象ドライバの登録リスト
@@ -129,7 +129,7 @@ typedef nov_custom_result_t (*nov_custom_fn)(void *raw_ctx, uint32_t command);
 #define DEFAULT_IO_PORT 0x300
 
 static void hw_init(uint16_t port) {
-    arch_port_out8(port + 1, 0x01);
+    arch_port_outb(port + 1, 0x01);
 }
 
 __attribute__((section(".text.rx_entry"), used))
@@ -156,8 +156,8 @@ nov_custom_result_t nov_custom_entry(void *raw_ctx, uint32_t command) {
     }
 
     // ハードウェア操作
-    arch_port_out8(port, (uint8_t)(command & 0xFF));
-    res.data = arch_port_in8(port + 2);
+    arch_port_outb(port, (uint8_t)(command & 0xFF));
+    res.data = arch_port_inb(port + 2);
 
     return res;
 }
