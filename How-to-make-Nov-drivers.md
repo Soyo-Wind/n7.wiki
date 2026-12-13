@@ -68,8 +68,8 @@ n7/
    * **戻り値構造体 / ステータス**: `nov_status_t`（`NOV_OK`、`NOV_ERR_INVALID_ARG` 等）を含む戻り値型。
    * **エントリポイント関数ポインタ型**: 第1引数は必ず `void *raw_ctx` とします。
 
-```c
-// 例: header/nov_custom.h
+例: `header/custom.h`
+```c:custom.h
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -116,7 +116,8 @@ typedef nov_custom_result_t (*nov_custom_fn)(void *raw_ctx, uint32_t command);
 
 #### 完全な実装テンプレート
 
-```c
+例: `driver/user/custom.h`
+```c:driver/user/custom.h
 #include <stdint.h>
 #include <stddef.h>
 #include "nov_abi.h"
@@ -186,7 +187,8 @@ const nov_drv_header_t __nov_drv_hdr = {
 * `build.sh` は `v2` / `v3` / `v4` ビルド時に `-DNOV_TARGET_V2` を定義してコンパイルします。
 * `NOV_PATCHABLE __attribute__((noinline))` を付与した関数は、64バイトアラインされた `.text.nov_patchable` スロット（最大64バイト）に配置され、ロード時に CPU 機能に応じて機械語レベルで差し替えられます。
 
-```c
+例: `driver/user/fastdrv.c`
+``` c:driver/user/fastdrv.c 
 #include "nov_patch.h"
 
 NOV_PATCHABLE __attribute__((noinline))
@@ -213,13 +215,13 @@ uint64_t fast_calc_hw(uint64_t val) {
 <言語>:<driver/からの相対パス>:<出力ラベル名>:<エントリポイント関数名>
 ```
 
-**記述例:**
-```text
-c:debug/serial_debug.c:serial_debug:nov_serial_write
-c:power/amd64_power.c:power:nov_power_control
-c:display/vga.c:vga:nov_vga_write
-c:irq/timer.c:timer:nov_timer_control
-c:user/custom_drv.c:custom_drv:nov_custom_entry
+例: `drvlist`
+```diff text:drvlist
+ c:debug/serial_debug.c:serial_debug:nov_serial_write
+ c:power/amd64_power.c:power:nov_power_control
+ c:display/vga.c:vga:nov_vga_write
+ c:irq/timer.c:timer:nov_timer_control
++ c:user/custom_drv.c:custom_drv:nov_custom_entry
 ```
 
 * **`<言語>`**: 現在は `c` を指定します。
@@ -231,14 +233,15 @@ c:user/custom_drv.c:custom_drv:nov_custom_entry
 
 `amd64/boot_entry.s` の `embedded_drivers_start:` と `embedded_drivers_end:` の間に、`EMBED_DRIVER` マクロで `<出力ラベル名>` を追加します。
 
-```asm
-embedded_drivers_start:
-    EMBED_DRIVER "serial_debug"
-    EMBED_DRIVER "power"
-    EMBED_DRIVER "vga"
-    EMBED_DRIVER "timer"
-    EMBED_DRIVER "custom_drv"
-embedded_drivers_end:
+例: `amd64/boot_entry.s`
+```diff asm:amd64/boot_entry.s
+ embedded_drivers_start:
+     EMBED_DRIVER "serial_debug"
+     EMBED_DRIVER "power"
+     EMBED_DRIVER "vga"
+     EMBED_DRIVER "timer"
++    EMBED_DRIVER "custom_drv"
+ embedded_drivers_end:
 ```
 
 これにより、`build/driver/custom_drv.nov` が `.rodata` セクションにバイナリ埋め込みされ、起動時に `amd64_boot_start()` → `nov_boot_and_jump()` によって自動的にロード・検証・テーブル登録されます。
@@ -251,7 +254,7 @@ embedded_drivers_end:
 * `clang` 22
 * `ld.lld` 22
 * `llvm-objcopy` 22
-* `llvm-objdump-22`
+* `llvm-objdump` 22
 * `python3` 3.9 以上
 * `qemu-system-x86_64`（テスト実行用）
 
@@ -289,9 +292,8 @@ Loaded Driver custom-io-drv' [cat=31, tier=3, code=0x101000, mmio=0x0]
 5. ペイロード側のスタックまたは RW メモリ上にコンテキスト構造体を **ゼロ初期化 (`{0}`)** して確保する（動的サイズで確保する場合は `raw->ctx_size` を参照）。
 6. コンテキストのポインタを第1引数に渡して関数を呼び出す。
 
-### コード例（`payload/main.c`）
-
-```c
+例: `payload/main.c`
+```c:payload/main.c
 #include "nov_abi.h"
 #include "nov_custom.h"
 
