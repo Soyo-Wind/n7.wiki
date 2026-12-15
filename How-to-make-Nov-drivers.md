@@ -42,7 +42,6 @@ n7/
 │   └── nov_<category>.h   # 各カテゴリのコンテキスト・戻り値・関数ポインタ型定義
 ├── amd64/
 │   ├── nov_driver.ld      # ドライバ専用リンカスクリプト (.nov_header を先頭 0x0 に配置)
-│   ├── boot_entry.s       # EMBED_DRIVER マクロによるドライババイナリのカーネル埋め込み
 │   ├── io.h               # ポートI/O (arch_port_inb/outb) および MMIO 読み書きヘルパー
 │   └── cpu.h              # CPU制御 (arch_read_cycles, arch_cpu_relax, arch_halt_forever)
 ├── driver/
@@ -228,23 +227,6 @@ uint64_t fast_calc_hw(uint64_t val) {
 * **`<driver/からの相対パス>`**: `driver/` ディレクトリを起点としたパス。
 * **`<出力ラベル名>`**: `build/driver/<出力ラベル名>.nov` のファイル名になります。
 * **`<エントリポイント関数名>`**: `.text.rx_entry` に配置したシンボル名。`pack_nov.py` が ELF シンボルテーブルからこの名前を検索し、ヘッダの `rx_offset` を自動設定します。一致しない場合はビルドエラーになります。
-
-### Step 5: カーネルイメージへの埋め込み（`amd64/boot_entry.s`）
-
-`amd64/boot_entry.s` の `embedded_drivers_start:` と `embedded_drivers_end:` の間に、`EMBED_DRIVER` マクロで `<出力ラベル名>` を追加します。
-
-例: `amd64/boot_entry.s`
-```diff asm:amd64/boot_entry.s
- embedded_drivers_start:
-     EMBED_DRIVER "serial_debug"
-     EMBED_DRIVER "power"
-     EMBED_DRIVER "vga"
-     EMBED_DRIVER "timer"
-+    EMBED_DRIVER "custom_drv"
- embedded_drivers_end:
-```
-
-これにより、`build/driver/custom_drv.nov` が `.rodata` セクションにバイナリ埋め込みされ、起動時に `amd64_boot_start()` → `nov_boot_and_jump()` によって自動的にロード・検証・テーブル登録されます。
 
 ---
 
