@@ -37,7 +37,6 @@ n7/
 ├── header/
 │   ├── nov_abi.h          # 共通ABI、ステータスコード、カテゴリ構造体、nov_table_t 定義
 │   ├── nov_driver_fmt.h   # カテゴリID (nov_category_t)、64バイト固定ヘッダ (nov_drv_header_t)
-│   ├── nov_drv_define.h   # ヘッダ定義用補助マクロ (NOV_DEFINE_DRIVER)
 │   ├── nov_patch.h        # JII バイナリパッチ定義 (NOV_PATCHABLE マクロ等)
 │   └── nov_<category>.h   # 各カテゴリのコンテキスト・戻り値・関数ポインタ型定義
 ├── amd64/
@@ -45,7 +44,8 @@ n7/
 │   ├── io.h               # ポートI/O (arch_port_inb/outb) および MMIO 読み書きヘルパー
 │   └── cpu.h              # CPU制御 (arch_read_cycles, arch_cpu_relax, arch_halt_forever)
 ├── driver/
-│   └── <category>/        # 各カテゴリのドライバ実装
+│   ├── <category>/        # 各カテゴリのドライバ実装
+│   └── nov_drv_define.h   # ヘッダ定義用補助マクロ (NOV_DEFINE_DRIVER)
 ├── script/
 │   └── pack_nov.py        # 4バリアントの結合、オフセット計算、パッチテーブル生成スクリプト
 ├── drvlist                # ビルド対象ドライバの登録リスト
@@ -175,7 +175,7 @@ const nov_drv_header_t __nov_drv_hdr = {
 };
 ```
 
-> **Note:** `header/nov_drv_define.h` の `NOV_DEFINE_DRIVER(cat_id, dev_uid, drv_name, required_ctx_sz, rx_symbol)` マクロを使用してヘッダ定義を簡略化することも可能です（この場合 `tier` は自動的に `NOV_TIER_NTESTED` に設定されます）。
+> **Note:** `driver/nov_drv_define.h` の `NOV_DEFINE_DRIVER(cat_id, dev_uid, drv_name, required_ctx_sz, rx_symbol)` マクロを使用してヘッダ定義を簡略化することも可能です（この場合 `tier` は自動的に `NOV_TIER_NTESTED` に設定されます）。
 
 ---
 
